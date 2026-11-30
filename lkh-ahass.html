@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{min-height:100%}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<title>Monitor Kasus Motor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: sticky header → dropdown filter bar → KPI row → Hype Detector → chart grid → peta AHASS → detail table.
+   Quality-control feel: cool blue accent, slightly blue-biased neutrals, status palette for severity. */
+:root{
+  color-scheme: light;
+  --plane:#f3f6f9; --surface:#ffffff; --surface-2:#f9fbfd;
+  --fg:#141a21; --fg2:#59656f; --fg3:#8894a0;
+  --line:#e6eaef; --baseline:#cdd5de; --ring:rgba(11,11,11,.08);
+  --accent:#257de0; --accent-ink:#1757ac; --accent-weak:#e2eefc; --track:#eef2f6;
+  --hot:#dc3c3d; --warn:#f0a000; --cool:#2f9e8f; --ok:#0aac23;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600;
+  --hot-ink:#dc3c3d; --warn-ink:#9a6a00; --cool-ink:#1e7f73;
+  --hot-wash:#fdeaea; --warn-wash:#fdf2d8; --cool-wash:#e2f4f1;
+  --land:#e4e9ef; --land-sel:#cfe3fb;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 2px 8px rgba(16,24,40,.04);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  color-scheme: dark;
+  --plane:#0a0d11; --surface:#141a20; --surface-2:#1a2129;
+  --fg:#e9eef3; --fg2:#9aa6b2; --fg3:#6b7682;
+  --line:#242c35; --baseline:#39434e; --ring:rgba(255,255,255,.10);
+  --accent:#338ced; --accent-ink:#8fc0f6; --accent-weak:#16314d; --track:#1e2731;
+  --hot:#eb6263; --warn:#fbb315; --cool:#33b3a2; --ok:#0aac23;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05;
+  --hot-ink:#f08a8b; --warn-ink:#fbb315; --cool-ink:#4cc4b4;
+  --hot-wash:#2a1518; --warn-wash:#2a2211; --cool-wash:#102420;
+  --land:#232c35; --land-sel:#1c3a5a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 2px 10px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --plane:#0a0d11; --surface:#141a20; --surface-2:#1a2129;
+  --fg:#e9eef3; --fg2:#9aa6b2; --fg3:#6b7682;
+  --line:#242c35; --baseline:#39434e; --ring:rgba(255,255,255,.10);
+  --accent:#338ced; --accent-ink:#8fc0f6; --accent-weak:#16314d; --track:#1e2731;
+  --hot:#eb6263; --warn:#fbb315; --cool:#33b3a2; --ok:#0aac23;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05;
+  --hot-ink:#f08a8b; --warn-ink:#fbb315; --cool-ink:#4cc4b4;
+  --hot-wash:#2a1518; --warn-wash:#2a2211; --cool-wash:#102420;
+  --land:#232c35; --land-sel:#1c3a5a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 2px 10px rgba(0,0,0,.25);
+}
+
+*{box-sizing:border-box}
+body{background:var(--plane);color:var(--fg);
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--surface);}
+h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.01em}
+.wrap{max-width:1180px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));}
+
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--surface);border-bottom:1px solid var(--line);}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding-block:14px;}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{width:34px;height:34px;border-radius:9px;flex:none;background:linear-gradient(135deg,var(--accent),var(--accent-ink));
+  display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.brand h1{font-size:17px;font-weight:700;line-height:1.1}
+.brand .sub{font-size:11.5px;color:var(--fg2);font-weight:500}
+.head .meta{margin-left:auto;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.pill{font-size:11px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--fg2);white-space:nowrap}
+.pill b{color:var(--fg)}
+.tbtn{font:inherit;font-size:12px;font-weight:600;cursor:pointer;color:var(--fg2);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+.tbtn:hover{color:var(--fg)}
+
+/* ---- dropdown filter bar ---- */
+.filters{background:var(--surface);border-bottom:1px solid var(--line)}
+.fbar{display:flex;flex-wrap:wrap;gap:12px 14px;padding-block:13px;align-items:flex-end}
+.fgroup{min-width:0;display:flex;flex-direction:column;gap:6px}
+.fgroup>.lbl{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--fg3)}
+.dd{position:relative}
+.dd-btn{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;min-width:190px;width:100%;
+  display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;
+  background:var(--surface);color:var(--fg);text-align:left}
+.dd-btn:hover{border-color:var(--baseline)}
+.dd-btn .sel{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-btn .cnt{font-size:10.5px;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:1px 7px;flex:none}
+.dd-btn .chev{flex:none;transition:transform .15s;color:var(--fg3)}
+.dd.open .dd-btn{border-color:var(--accent)}
+.dd.open .chev{transform:rotate(180deg)}
+.dd-panel{position:absolute;z-index:25;top:calc(100% + 6px);left:0;min-width:100%;width:max-content;max-width:280px;
+  background:var(--surface);border:1px solid var(--line);border-radius:11px;box-shadow:0 8px 28px rgba(16,24,40,.16);
+  padding:5px;max-height:320px;overflow:auto}
+.dd-opt{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:500;color:var(--fg)}
+.dd-opt:hover{background:var(--surface-2)}
+.dd-opt.all{font-weight:700;border-bottom:1px solid var(--line);border-radius:0;margin-bottom:3px}
+.dd-opt .box{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--baseline);flex:none;display:grid;place-items:center}
+.dd-opt.on .box{background:var(--accent);border-color:var(--accent)}
+.dd-opt .box svg{width:11px;height:11px;color:#fff;opacity:0}
+.dd-opt.on .box svg{opacity:1}
+.dd-opt .d{width:9px;height:9px;border-radius:3px;flex:none}
+.freset{font:inherit;font-size:12px;font-weight:600;cursor:pointer;color:var(--accent-ink);background:none;border:none;padding:9px 2px}
+.freset:hover{text-decoration:underline}
+
+main{padding-block:20px 40px}
+section{margin-bottom:22px}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.sec-h h2{font-size:15px;font-weight:700}
+.sec-h .hint{font-size:12px;color:var(--fg2)}
+.eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-ink)}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px 15px;box-shadow:var(--shadow)}
+.kpi .k-lbl{font-size:11.5px;color:var(--fg2);font-weight:600;display:flex;align-items:center;gap:6px}
+.kpi .k-val{font-size:30px;font-weight:700;line-height:1.05;margin-top:6px;letter-spacing:-.02em}
+.kpi .k-val small{font-size:14px;color:var(--fg3);font-weight:600}
+.kpi .k-sub{font-size:11.5px;color:var(--fg3);margin-top:3px}
+.kpi.prio{border-color:var(--hot);}
+.kpi.prio .k-val{color:var(--hot-ink)}
+.kpi.accent{background:linear-gradient(140deg,var(--accent),var(--accent-ink));border-color:transparent;color:#fff}
+.kpi.accent .k-lbl,.kpi.accent .k-sub{color:rgba(255,255,255,.85)}
+.kpi.hot-tile{background:linear-gradient(140deg,var(--hot),#9e1c1d);border-color:transparent;color:#fff}
+.kpi.hot-tile .k-lbl{color:#fff}
+.kpi.hot-tile .k-sub{color:rgba(255,255,255,.92)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 17px;box-shadow:var(--shadow);min-width:0}
+.panel h3{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.panel .p-sub{font-size:11.5px;color:var(--fg2);margin-top:2px;margin-bottom:14px}
+
+/* ---- hype detector ---- */
+.hype{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.hype-top{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.hype-top h2{font-size:16px;font-weight:700}
+.hype-top .hint{font-size:12px;color:var(--fg2)}
+.hrow{display:grid;grid-template-columns:34px 1fr auto;gap:14px;align-items:center;padding:15px 18px;border-bottom:1px solid var(--line)}
+.hrow:last-child{border-bottom:none}
+.hrow .rank-n{font-size:15px;font-weight:700;color:var(--fg3);text-align:center;font-variant-numeric:tabular-nums}
+.hrow .body{min-width:0}
+.hrow .title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hrow .title .name{font-size:14.5px;font-weight:700}
+.heat{font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.heat.hot{background:var(--hot-wash);color:var(--hot-ink)}
+.heat.warn{background:var(--warn-wash);color:var(--warn-ink)}
+.heat.cool{background:var(--cool-wash);color:var(--cool-ink)}
+.heat svg{width:11px;height:11px}
+.flag{font-size:10px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  background:var(--hot-wash);color:var(--hot-ink);border:1px solid var(--hot)}
+.flag svg{width:11px;height:11px}
+.hrow .why{font-size:12px;color:var(--fg2);margin-top:4px}
+.hrow .why b{color:var(--fg)}
+.hrow .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{font-size:11px;font-weight:600;color:var(--fg2);background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:2px 8px;display:inline-flex;align-items:center;gap:5px}
+.tag .d{width:7px;height:7px;border-radius:2px;flex:none}
+.hmeter{width:112px;flex:none;text-align:right}
+.hmeter .mv{font-size:24px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.hmeter .ml{font-size:10px;color:var(--fg3);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.hmeter .bar{height:7px;border-radius:999px;background:var(--track);margin-top:8px;overflow:hidden}
+.hmeter .bar>i{display:block;height:100%;border-radius:999px}
+@media(max-width:560px){
+  .hrow{grid-template-columns:28px 1fr;gap:10px}
+  .hmeter{grid-column:2;width:100%;text-align:left;display:flex;align-items:center;gap:12px;margin-top:4px}
+  .hmeter .bar{flex:1;margin-top:0}
+}
+
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar-row{display:grid;grid-template-columns:132px 1fr;gap:10px;align-items:center}
+.bar-row .cat{font-size:12px;color:var(--fg);font-weight:600;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{position:relative;height:22px;display:flex;align-items:center;gap:8px}
+.bar-fill{height:20px;border-radius:0 4px 4px 0;background:var(--accent);min-width:3px;transition:width .4s cubic-bezier(.2,.7,.2,1)}
+.bar-val{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg)}
+@media(max-width:420px){.bar-row{grid-template-columns:104px 1fr}}
+
+.seg{display:flex;height:28px;border-radius:7px;overflow:hidden;gap:2px;background:var(--surface);margin-bottom:12px}
+.seg>div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;min-width:2px;transition:flex-grow .4s}
+.seg-legend{display:flex;flex-wrap:wrap;gap:4px 16px}
+.lg{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--fg2)}
+.lg .d{width:11px;height:11px;border-radius:3px;flex:none}
+.lg b{color:var(--fg);font-variant-numeric:tabular-nums}
+
+svg{display:block;width:100%;overflow:visible}
+.tl-note{font-size:11.5px;color:var(--fg3);margin-top:10px;display:flex;gap:7px;align-items:flex-start}
+.tl-note svg{width:14px;height:14px;flex:none;margin-top:1px}
+
+/* ---- map ---- */
+.map-panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.map-head{padding:16px 17px 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+.map-head h3{font-size:14px;font-weight:700}
+.map-head .p-sub{font-size:11.5px;color:var(--fg2);flex-basis:100%}
+.map-ctrl{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.zoom{display:flex;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:3px}
+.zoom button{font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;border:none;background:none;color:var(--fg2);padding:5px 11px;border-radius:7px}
+.zoom button:hover{color:var(--fg)}
+.zoom button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.znav button{min-width:32px;text-align:center;font-size:15px;line-height:1;padding:4px 8px}
+.map-body{display:grid;grid-template-columns:1.6fr 1fr;gap:0}
+@media(max-width:620px){.map-body{grid-template-columns:1fr}}
+.map-svg-wrap{padding:12px 14px;min-width:0}
+#map{background:linear-gradient(180deg,var(--surface-2),var(--surface));border-radius:10px;height:clamp(300px,46vh,460px);width:100%;overflow:hidden;cursor:grab;touch-action:none}
+#map.grabbing{cursor:grabbing}
+.prov{fill:var(--land);stroke:var(--surface);stroke-width:.6}
+.prov.sel{fill:var(--land-sel)}
+.mk{cursor:pointer}
+.mk circle.pt{fill:var(--accent);stroke:var(--surface);stroke-width:2.5}
+.mk.active circle.pt{fill:var(--hot)}
+.mk circle.halo{fill:var(--accent);opacity:.18}
+.mk.active circle.halo{fill:var(--hot)}
+.info{border-left:1px solid var(--line);padding:16px 17px;min-width:0}
+@media(max-width:620px){.info{border-left:none;border-top:1px solid var(--line)}}
+.info .i-head{display:flex;align-items:center;gap:9px}
+.info .i-dot{width:12px;height:12px;border-radius:4px;background:var(--hot);flex:none}
+.info h4{font-size:14px;font-weight:700;margin:0}
+.info .code{font-size:11px;color:var(--fg3);font-weight:600;margin-top:1px}
+.info .i-count{margin:12px 0;display:flex;gap:8px;flex-wrap:wrap}
+.info .cbox{background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:7px 11px}
+.info .cbox .n{font-size:20px;font-weight:700;line-height:1}
+.info .cbox .l{font-size:10.5px;color:var(--fg3);font-weight:600;margin-top:2px}
+.addr{list-style:none;padding:0;margin:8px 0 0;font-size:12px}
+.addr li{display:grid;grid-template-columns:96px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.addr li:last-child{border-bottom:none}
+.addr .f{color:var(--fg3);font-weight:600}
+.addr .v{color:var(--fg);font-weight:500}
+.dummy{font-size:11px;color:var(--warn-ink);background:var(--warn-wash);border:1px solid var(--warn);border-radius:8px;padding:8px 10px;margin-top:12px;display:flex;gap:7px;align-items:flex-start}
+.dummy svg{width:14px;height:14px;flex:none;margin-top:1px}
+
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:12.5px}
+th,td{text-align:left;padding:10px 13px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--fg3);background:var(--surface-2);position:sticky;top:0}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--surface-2)}
+td .sym{white-space:normal;max-width:240px;color:var(--fg)}
+.badge{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;display:inline-block;font-variant-numeric:tabular-nums}
+.b-A{background:var(--hot-wash);color:var(--hot-ink)}
+.b-B{background:var(--warn-wash);color:var(--warn-ink)}
+.b-C{background:var(--accent-weak);color:var(--accent-ink)}
+.b-E{color:#fff;background:var(--s1)}.b-F{color:#fff;background:var(--s2)}.b-D{color:#fff;background:var(--s3)}
+.mono{font-variant-numeric:tabular-nums}
+.empty{text-align:center;color:var(--fg3);padding:30px;font-size:13px}
+
+#tip{position:fixed;z-index:60;pointer-events:none;opacity:0;transition:opacity .1s;background:var(--fg);color:var(--plane);
+  font-size:12px;font-weight:500;padding:7px 10px;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:240px;line-height:1.35}
+#tip b{color:#fff}
+:root[data-theme="dark"] #tip,:root:not([data-theme="light"]) #tip{color:#0a0d11}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #tip b{color:#0a0d11}}
+
+footer{border-top:1px solid var(--line);margin-top:10px;padding-block:20px 8px;color:var(--fg2);font-size:12px}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+footer h4{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg3);margin:0 0 6px}
+footer p{margin:0 0 6px}
+footer code{background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:11.5px}
+.disclaim{margin-top:16px;font-size:11.5px;color:var(--fg3);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <div class="brand">
+    <div class="logo">PQM</div>
+    <div><h1>Monitor Kasus Motor</h1><div class="sub">Pemantauan kasus kualitas berbasis LKH</div></div>
+  </div>
+  <div class="meta">
+    <span class="pill">LKH <b>W01</b></span>
+    <span class="pill">Periode <b>Nov 2026</b></span>
+    <span class="pill">HSO <b>Makassar</b></span>
+    <button class="tbtn" id="themeBtn" title="Ganti tema">◐ Tema</button>
+  </div>
+</div></header>
+
+<div class="filters"><div class="wrap fbar" id="fbar">
+  <div class="fgroup"><span class="lbl">M/C Model</span><div class="dd" data-dim="model"></div></div>
+  <div class="fgroup"><span class="lbl">Rank Kasus</span><div class="dd" data-dim="rank"></div></div>
+  <div class="fgroup"><span class="lbl">Kategori E/F/D</span><div class="dd" data-dim="efd"></div></div>
+  <div class="fgroup"><span class="lbl">Mileage Range</span><div class="dd" data-dim="mileage"></div></div>
+  <button class="freset" id="resetBtn">Reset filter</button>
+</div></div>
+
+<main class="wrap">
+  <section><div class="kpis" id="kpis"></div></section>
+
+  <section>
+    <div class="map-panel">
+      <div class="map-head">
+        <h3>Peta Sebaran AHASS Pelapor</h3>
+        <div class="map-ctrl">
+          <div class="zoom" id="presets"><button data-v="sulawesi" aria-pressed="true">Sulawesi</button><button data-v="indonesia" aria-pressed="false">Indonesia</button></div>
+          <div class="zoom znav"><button data-z="in" aria-label="Perbesar">+</button><button data-z="out" aria-label="Perkecil">−</button><button data-z="reset" aria-label="Reset tampilan">⟲</button></div>
+        </div>
+        <div class="p-sub">Lokasi AHASS pengirim laporan — ukuran titik = jumlah kasus. Seret untuk menggeser, scroll atau tombol +/− untuk zoom, klik titik untuk detail.</div>
+      </div>
+      <div class="map-body">
+        <div class="map-svg-wrap"><svg id="map" role="img" aria-label="Peta sebaran AHASS"></svg></div>
+        <div class="info" id="info"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="hype">
+      <div class="hype-top">
+        <span class="eyebrow">Deteksi Kasus Naik Daun</span>
+        <h2 style="flex-basis:100%">Hype Detector — symptom yang berulang</h2>
+        <span class="hint">Makin sering muncul, makin menyebar antar <b>model</b> & antar <b>AHASS</b> → makin "hype".</span>
+      </div>
+      <div id="hype"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="grid">
+      <div class="panel">
+        <h3>Kasus per M/C Model</h3><div class="p-sub">Model mana yang paling banyak dilaporkan</div>
+        <div class="bars" id="c-model"></div>
+      </div>
+      <div class="panel">
+        <h3>Symptom Terbanyak</h3><div class="p-sub">Keluhan yang paling sering muncul</div>
+        <div class="bars" id="c-symptom"></div>
+      </div>
+      <div class="panel">
+        <h3>Komposisi Rank Kasus</h3><div class="p-sub">A = prioritas utama · C = ringan</div>
+        <div class="seg" id="seg-rank"></div><div class="seg-legend" id="lg-rank"></div>
+      </div>
+      <div class="panel">
+        <h3>Kategori Kasus (E / F / D)</h3><div class="p-sub">Pembagian jenis temuan</div>
+        <div class="seg" id="seg-efd"></div><div class="seg-legend" id="lg-efd"></div>
+      </div>
+      <div class="panel">
+        <h3>Sebaran Mileage Range</h3><div class="p-sub">Jarak tempuh saat kasus terjadi — makin rendah = gagal dini</div>
+        <div class="bars" id="c-mileage"></div>
+      </div>
+      <div class="panel">
+        <h3>Waktu Kejadian</h3><div class="p-sub">Jumlah kasus per tanggal occurrence (minggu ini)</div>
+        <div><svg id="tl" viewBox="0 0 360 150" role="img" aria-label="Timeline kejadian"></svg></div>
+        <div class="tl-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span>Dengan akumulasi LKH tiap minggu, sumbu ini menjadi <b>tren per bulan</b> untuk melihat kasus yang benar-benar naik.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Detail Kasus</h2><span class="hint" id="tbl-count"></span></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>No</th><th>M/C Model</th><th>Symptom Desc</th><th>Part</th><th>Rank</th><th>E/F/D</th><th>Mileage</th><th>AHASS</th><th>Occurrence</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+  </section>
+
+  <footer>
+    <div class="cols">
+      <div><h4>Sumber data</h4>
+        <p>LKH W01 · HSO Cabang Makassar · 7 kasus · occurrence 09–16 Nov 2026. Kolom asli: <code>M/C Model</code>, <code>Symptom Desc</code>, <code>Rank</code>, <code>E/F/D</code>, <code>Milleage Range</code>, <code>Occurrence Date</code>, <code>Dealer Code</code>.</p></div>
+      <div><h4>Cara baca "Skor Hype"</h4>
+        <p>Skor 0–100 = frekuensi (40%) + sebaran AHASS (25%) + sebaran model (20%) + bobot rank A/B/C (15%). Label: <b>HOT</b> ≥3 kasus · <b>NAIK</b> 2 · <b>PANTAU</b> 1. Penanda <b>Lintas AHASS</b> muncul bila symptom terjadi di &gt;1 AHASS.</p></div>
+      <div><h4>Peta</h4>
+        <p>Titik dipetakan dari <code>Dealer Code</code>. Pada prototipe, koordinat & alamat AHASS masih <b>dummy</b> di Sulawesi Selatan. Nanti tinggal di-<i>lookup</i> ke database koordinat (x,y) milikmu agar presisi.</p></div>
+    </div>
+    <div class="disclaim">Prototipe ilustrasi memakai 1 file LKH mingguan. Saat data beberapa minggu/bulan & banyak AHASS digabung, Hype Detector, peta sebaran, dan panel "Waktu Kejadian" jadi jauh lebih bermakna untuk menangkap kasus yang sedang naik.</div>
+  </footer>
+</main>
+<div id="tip"></div>
+
+<script>
+/* ---------------- data (7 kasus nyata, LKH W01) ---------------- */
+const DATA = [
+  {no:1, model:"STYLO 160 (2024)", sym:"Keras / terlalu kencang (sulit dilepaskan)", part:"BOLT, FLANGE 6x65", rank:"C", efd:"F", mileage:"6001 - 10000 km", day:16, code:"04843"},
+  {no:2, model:"ALL NEW SCOOPY (2024)", sym:"Suara rem mendengking (seperti menjerit)", part:"SHOE SET, BRAKE", rank:"C", efd:"F", mileage:"2001 - 4000 km", day:9, code:"09140"},
+  {no:3, model:"GENIO (2022)", sym:"Suara rem mendengking (seperti menjerit)", part:"SHOE SET, BRAKE", rank:"C", efd:"F", mileage:"2001 - 4000 km", day:11, code:"09140"},
+  {no:4, model:"ALL NEW BEAT ESP STREET (2024)", sym:"Suara mencicit / berdecit", part:"OUTER COMP, CLUTCH", rank:"C", efd:"E", mileage:"2001 - 4000 km", day:11, code:"09140"},
+  {no:5, model:"STYLO 160 (2024)", sym:"Getaran tidak normal ketika dikendarai", part:"OUTER COMP, CLUTCH", rank:"B", efd:"E", mileage:"2001 - 4000 km", day:13, code:"09140"},
+  {no:6, model:"ALL NEW SCOOPY (2024)", sym:"Suara rem mendengking (seperti menjerit)", part:"SHOE SET, BRAKE", rank:"C", efd:"F", mileage:"501 - 2000 km", day:13, code:"09140"},
+  {no:7, model:"ALL NEW BEAT ESP STREET (2024)", sym:"Suara rem mendengking (seperti menjerit)", part:"SHOE SET, BRAKE", rank:"C", efd:"F", mileage:"501 - 2000 km", day:16, code:"09140"},
+];
+/* AHASS master — koordinat & alamat DUMMY (prototipe); akan di-lookup dari database Dealer Code milik user */
+const AHASS = {
+  "04843":{code:"04843",name:"NUSANTARA SURYA SAKTI",alamat:"Jl. Perintis Kemerdekaan KM 10 No. 24",kelurahan:"Tamalanrea Indah",kecamatan:"Tamalanrea",kota:"Kota Makassar",prov:"Sulawesi Selatan",lat:-5.135,lng:119.420},
+  "09140":{code:"09140",name:"CV. Irmah Motor",alamat:"Jl. Poros Malino No. 45",kelurahan:"Sungguminasa",kecamatan:"Somba Opu",kota:"Kabupaten Gowa",prov:"Sulawesi Selatan",lat:-5.420,lng:119.520},
+};
+const MILE_ORDER=["501 - 2000 km","2001 - 4000 km","4001 - 6000 km","6001 - 10000 km"];
+const RANK_ORDER=["A","B","C"], EFD_ORDER=["E","F","D"];
+const RANK_W={A:3,B:2,C:1};
+const MODEL_SHORT=m=>m.replace(/\s*\(\d{4}\)\s*$/,"");
+const CSS=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const EARLY=m=>m==="501 - 2000 km"||m==="0 - 500 km";
+
+/* ---------------- filter state ---------------- */
+const DIMS={
+  model:[...new Set(DATA.map(d=>d.model))],
+  rank:RANK_ORDER.filter(r=>DATA.some(d=>d.rank===r)),
+  efd:EFD_ORDER.filter(r=>DATA.some(d=>d.efd===r)),
+  mileage:MILE_ORDER.filter(r=>DATA.some(d=>d.mileage===r)),
+};
+const active={model:new Set(DIMS.model),rank:new Set(DIMS.rank),efd:new Set(DIMS.efd),mileage:new Set(DIMS.mileage)};
+const DIMCOLOR={E:"var(--s1)",F:"var(--s2)",D:"var(--s3)",A:"var(--hot)",B:"var(--warn)",C:"var(--accent)"};
+const CHECK=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M4 12l6 6L20 5"/></svg>`;
+function filtered(){return DATA.filter(d=>active.model.has(d.model)&&active.rank.has(d.rank)&&active.efd.has(d.efd)&&active.mileage.has(d.mileage));}
+
+/* ---------------- dropdowns ---------------- */
+function labelFor(dim,v){return dim==="model"?MODEL_SHORT(v):v;}
+function buildDropdowns(){
+  document.querySelectorAll(".dd").forEach(dd=>{
+    const dim=dd.dataset.dim;
+    dd.innerHTML=`<button class="dd-btn" aria-haspopup="true" aria-expanded="false">
+      <span class="sel"></span><span class="cnt"></span>
+      <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="dd-panel" hidden></div>`;
+    const panel=dd.querySelector(".dd-panel");
+    const allOpt=document.createElement("div");allOpt.className="dd-opt all";
+    allOpt.innerHTML=`<span class="box">${CHECK}</span><span>Pilih semua</span>`;
+    allOpt.onclick=()=>{const full=active[dim].size===DIMS[dim].length;
+      active[dim]=full?new Set():new Set(DIMS[dim]); syncDropdowns();render();};
+    panel.appendChild(allOpt);
+    DIMS[dim].forEach(v=>{
+      const o=document.createElement("div");o.className="dd-opt";o.dataset.val=v;
+      const col=DIMCOLOR[v];
+      o.innerHTML=`<span class="box">${CHECK}</span>${col?`<span class="d" style="background:${col}"></span>`:""}<span>${labelFor(dim,v)}</span>`;
+      o.onclick=()=>{active[dim].has(v)?active[dim].delete(v):active[dim].add(v);
+        syncDropdowns();render();};
+      panel.appendChild(o);
+    });
+    const btn=dd.querySelector(".dd-btn");
+    btn.onclick=e=>{e.stopPropagation();const open=dd.classList.contains("open");
+      closeAllDD(); if(!open){dd.classList.add("open");panel.hidden=false;btn.setAttribute("aria-expanded","true");}};
+  });
+  syncDropdowns();
+}
+function closeAllDD(){document.querySelectorAll(".dd").forEach(dd=>{dd.classList.remove("open");
+  const p=dd.querySelector(".dd-panel");if(p)p.hidden=true;dd.querySelector(".dd-btn").setAttribute("aria-expanded","false");});}
+document.addEventListener("click",closeAllDD);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAllDD();});
+function syncDropdowns(){
+  document.querySelectorAll(".dd").forEach(dd=>{
+    const dim=dd.dataset.dim,set=active[dim],full=set.size===DIMS[dim].length;
+    dd.querySelector(".all").classList.toggle("on",full);
+    dd.querySelectorAll(".dd-opt[data-val]").forEach(o=>o.classList.toggle("on",set.has(o.dataset.val)));
+    const sel=dd.querySelector(".sel"),cnt=dd.querySelector(".cnt");
+    if(full){sel.textContent="Semua";cnt.hidden=true;}
+    else if(set.size===0){sel.textContent="Tidak ada dipilih";cnt.hidden=true;}
+    else{const picked=DIMS[dim].filter(v=>set.has(v));
+      sel.textContent=picked.map(v=>labelFor(dim,v)).join(", ");
+      cnt.hidden=false;cnt.textContent=picked.length;}
+  });
+}
+document.getElementById("resetBtn").onclick=()=>{for(const k in active)active[k]=new Set(DIMS[k]);syncDropdowns();render();};
+
+/* ---------------- tooltip ---------------- */
+const tip=document.getElementById("tip");
+function bindTip(el,html){
+  el.addEventListener("mousemove",e=>{tip.innerHTML=html;tip.style.opacity=1;
+    let x=e.clientX+14,y=e.clientY+14;
+    if(x+tip.offsetWidth>innerWidth-8)x=e.clientX-tip.offsetWidth-14;
+    if(y+tip.offsetHeight>innerHeight-8)y=e.clientY-tip.offsetHeight-14;
+    tip.style.left=x+"px";tip.style.top=y+"px";});
+  el.addEventListener("mouseleave",()=>tip.style.opacity=0);
+}
+
+/* ---------------- KPI ---------------- */
+function renderKPI(rows){
+  const total=rows.length;
+  const rankA=rows.filter(d=>d.rank==="A").length;
+  const ahass=new Set(rows.map(d=>d.code)).size;
+  const early=rows.filter(d=>EARLY(d.mileage)).length;
+  const top=cluster(rows)[0];
+  const k=document.getElementById("kpis");k.innerHTML="";
+  const mk=(cls,lbl,val,sub)=>{const d=document.createElement("div");d.className="kpi"+(cls?" "+cls:"");
+    d.innerHTML=`<div class="k-lbl">${lbl}</div><div class="k-val">${val}</div><div class="k-sub">${sub}</div>`;k.appendChild(d);};
+  mk("","Total kasus",total,"LKH minggu ini");
+  mk("prio","🚩 Kasus Rank A",rankA,"prioritas utama");
+  mk("","AHASS pelapor",ahass,"lokasi laporan");
+  mk("","Gagal dini &lt;2.000 km",early,"indikasi serius");
+  const h=document.createElement("div");h.className="kpi hot-tile";
+  h.innerHTML=`<div class="k-lbl">🔥 Kasus Paling "HOT"</div><div class="k-val">${top?top.count:0}<small> kasus</small></div><div class="k-sub">${top?top.sym:"—"}</div>`;
+  k.appendChild(h);
+}
+
+/* ---------------- cluster / hype score ---------------- */
+function cluster(rows){
+  const map=new Map();
+  rows.forEach(d=>{
+    if(!map.has(d.sym))map.set(d.sym,{sym:d.sym,items:[],models:new Set(),parts:new Set(),ahass:new Set()});
+    const g=map.get(d.sym);g.items.push(d);g.models.add(d.model);g.parts.add(d.part);g.ahass.add(d.code);
+  });
+  const totalCases=rows.length||1,totalModels=DIMS.model.length,totalAhass=Object.keys(AHASS).length;
+  const arr=[...map.values()].map(g=>{
+    g.count=g.items.length;
+    const avgRankW=g.items.reduce((s,d)=>s+RANK_W[d.rank],0)/g.count;
+    g.score=Math.round((g.count/totalCases)*40+(g.ahass.size/totalAhass)*25+(g.models.size/totalModels)*20+(avgRankW/3)*15);
+    g.heat=g.count>=3?"hot":g.count===2?"warn":"cool";
+    g.multiAhass=g.ahass.size>1;
+    return g;
+  });
+  arr.sort((a,b)=>b.count-a.count||b.score-a.score);
+  return arr;
+}
+const FLAME=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4 5 9a5 5 0 0 1-10 0c0-1 .5-2 1-2.5C8 10 9 11 9 11s-.5-3 3-9Z"/></svg>`;
+const UP=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 16l6-6 4 4 6-7"/></svg>`;
+const EYE=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>`;
+const PIN=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z"/></svg>`;
+const HEATTXT={hot:["HOT",FLAME,"var(--hot)"],warn:["NAIK",UP,"var(--warn)"],cool:["PANTAU",EYE,"var(--cool)"]};
+const MCOL={};DIMS.model.forEach((m,i)=>MCOL[m]=["var(--s1)","var(--s2)","var(--s3)","var(--s4)"][i%4]);
+
+function renderHype(rows){
+  const box=document.getElementById("hype");box.innerHTML="";
+  const arr=cluster(rows);
+  if(!arr.length){box.innerHTML=`<div class="empty">Tidak ada kasus pada filter ini.</div>`;return;}
+  const maxScore=Math.max(...arr.map(g=>g.score),1);
+  arr.forEach((g,i)=>{
+    const [txt,ic,col]=HEATTXT[g.heat];
+    const modelTags=[...g.models].map(m=>`<span class="tag"><span class="d" style="background:${MCOL[m]}"></span>${MODEL_SHORT(m)}</span>`).join("");
+    const ranks=g.items.reduce((o,d)=>(o[d.rank]=(o[d.rank]||0)+1,o),{});
+    const rankTxt=RANK_ORDER.filter(r=>ranks[r]).map(r=>`Rank ${r}: ${ranks[r]}`).join(" · ");
+    const flag=g.multiAhass?`<span class="flag">${PIN}Lintas ${g.ahass.size} AHASS</span>`:"";
+    const row=document.createElement("div");row.className="hrow";
+    row.innerHTML=`
+      <div class="rank-n">${i+1}</div>
+      <div class="body">
+        <div class="title"><span class="name">${g.sym}</span><span class="heat ${g.heat}">${ic}${txt}</span>${flag}</div>
+        <div class="why">${g.count} kasus · menyebar di <b>${g.ahass.size} AHASS</b> · <b>${g.models.size} model</b> · ${[...g.parts].join(", ")} · ${rankTxt}</div>
+        <div class="tags">${modelTags}</div>
+      </div>
+      <div class="hmeter"><div class="mv">${g.count}</div><div class="ml">kasus</div>
+        <div class="bar"><i style="width:${Math.round(g.score/maxScore*100)}%;background:${col}"></i></div></div>`;
+    bindTip(row,`<b>${g.sym}</b><br>Skor hype: <b>${g.score}</b>/100<br>${g.count} kasus · ${g.ahass.size} AHASS · ${g.models.size} model`);
+    box.appendChild(row);
+  });
+}
+
+/* ---------------- bars ---------------- */
+function renderBars(id,pairs,opt={}){
+  const box=document.getElementById(id);box.innerHTML="";
+  const max=Math.max(...pairs.map(p=>p.v),1);
+  if(!pairs.length||pairs.every(p=>p.v===0)){box.innerHTML=`<div class="empty" style="padding:18px">Tidak ada data.</div>`;return;}
+  pairs.forEach(p=>{
+    const row=document.createElement("div");row.className="bar-row";
+    row.innerHTML=`<div class="cat" title="${p.full||p.label}">${p.label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${p.v/max*100}%;background:${opt.color||'var(--accent)'}"></div><span class="bar-val">${p.v}</span></div>`;
+    bindTip(row,`<b>${p.full||p.label}</b><br>${p.v} kasus`);
+    box.appendChild(row);
+  });
+}
+
+/* ---------------- segmented ---------------- */
+function renderSeg(segId,lgId,order,counts,colors,labels){
+  const seg=document.getElementById(segId),lg=document.getElementById(lgId);seg.innerHTML="";lg.innerHTML="";
+  const total=order.reduce((s,k)=>s+(counts[k]||0),0);
+  if(!total){lg.innerHTML=`<span class="empty" style="padding:4px">Tidak ada data.</span>`;return;}
+  order.forEach(k=>{const v=counts[k]||0;if(!v)return;const share=Math.round(v/total*100);
+    const d=document.createElement("div");d.style.flexGrow=v;d.style.background=colors[k];
+    d.style.color=(k==="B")?"#0b0b0b":"#fff";d.textContent=share>=12?v:"";
+    bindTip(d,`<b>${labels[k]}</b><br>${v} kasus · ${share}%`);seg.appendChild(d);});
+  order.forEach(k=>{const v=counts[k]||0;const s=document.createElement("span");s.className="lg";
+    s.innerHTML=`<span class="d" style="background:${colors[k]}"></span>${labels[k]} <b>${v}</b>`;lg.appendChild(s);});
+}
+
+/* ---------------- timeline ---------------- */
+function renderTimeline(rows){
+  const svg=document.getElementById("tl");
+  const days=[9,10,11,12,13,14,15,16];
+  const counts=days.map(d=>rows.filter(r=>r.day===d).length);
+  const W=360,H=150,PL=24,PR=14,PT=14,PB=28,iw=W-PL-PR,ih=H-PT-PB,maxV=Math.max(...counts,1);
+  const x=i=>PL+i/(days.length-1)*iw, y=v=>PT+ih-(v/maxV)*ih;
+  const ink=CSS('--fg2'),grid=CSS('--line'),acc=CSS('--accent'),surf=CSS('--surface'),fg=CSS('--fg');
+  let g="";
+  for(let v=0;v<=maxV;v++){const yy=y(v);
+    g+=`<line x1="${PL}" y1="${yy}" x2="${W-PR}" y2="${yy}" stroke="${grid}" stroke-width="1"/>`;
+    g+=`<text x="${PL-6}" y="${yy+3.5}" text-anchor="end" font-size="9" fill="${ink}">${v}</text>`;}
+  const pts=counts.map((v,i)=>[x(i),y(v)]);
+  const line=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+  const area=`M${pts[0][0].toFixed(1)} ${y(0)} `+pts.map(p=>"L"+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ")+` L${pts[pts.length-1][0].toFixed(1)} ${y(0)} Z`;
+  g+=`<path d="${area}" fill="${acc}" fill-opacity="0.12"/>`;
+  g+=`<path d="${line}" fill="none" stroke="${acc}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  counts.forEach((v,i)=>{
+    g+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="9" fill="${ink}">${days[i]}/11</text>`;
+    if(v>0){g+=`<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="${acc}" stroke="${surf}" stroke-width="2"/>`;
+      g+=`<text x="${x(i)}" y="${y(v)-9}" text-anchor="middle" font-size="10" font-weight="700" fill="${fg}">${v}</text>`;}
+  });
+  svg.innerHTML=g;
+}
+
+/* ---------------- map (pan + zoom) ---------------- */
+let GEO=null, selAhass=null, vb=null, dragMoved=false;
+function projPt(lng,lat){const p=GEO.proj;return [(lng-p.minLng)*p.k*p.cosM,(p.maxLat-lat)*p.k];}
+function mapRect(){const r=document.getElementById("map").getBoundingClientRect();return {w:r.width||700,h:r.height||430,rect:r};}
+function ratio(){const m=mapRect();return m.w/m.h;}
+function fitBox(b,padf){const pad=padf||1.12,rr=ratio();vb={cx:b.x+b.w/2,cy:b.y+b.h/2,w:Math.max(b.w,b.h*rr)*pad};}
+function clampVB(){const maxW=GEO.W*1.4,minW=36;vb.w=Math.max(minW,Math.min(maxW,vb.w));
+  const h=vb.w/ratio(),exX=GEO.W*0.25,exY=GEO.H*0.35;
+  let lo=-exX+vb.w/2,hi=GEO.W+exX-vb.w/2; vb.cx=lo>hi?GEO.W/2:Math.max(lo,Math.min(hi,vb.cx));
+  lo=-exY+h/2;hi=GEO.H+exY-h/2; vb.cy=lo>hi?GEO.H/2:Math.max(lo,Math.min(hi,vb.cy));}
+function vbStr(){const h=vb.w/ratio();return `${(vb.cx-vb.w/2).toFixed(1)} ${(vb.cy-h/2).toFixed(1)} ${vb.w.toFixed(1)} ${h.toFixed(1)}`;}
+function renderMap(rows){
+  const svg=document.getElementById("map");
+  if(!GEO){svg.innerHTML=`<text x="20" y="30" font-size="12" fill="${CSS('--fg3')}">Memuat peta…</text>`;return;}
+  if(!vb)fitBox(GEO.sulawesi);
+  clampVB();
+  svg.setAttribute("viewBox",vbStr());
+  svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+  const u=vb.w/mapRect().w; // viewBox units per screen px → keeps marks a constant screen size
+  const byA={};rows.forEach(d=>byA[d.code]=(byA[d.code]||0)+1);
+  let g="";
+  GEO.provinces.forEach(p=>{const sel=/SULAWESI|GORONTALO/.test(p.n);
+    g+=`<path class="prov${sel?' sel':''}" d="${p.d}" style="stroke-width:${(0.8*u).toFixed(2)}"/>`;});
+  Object.values(AHASS).forEach(a=>{const c=byA[a.code]||0;if(!c)return;
+    const [x,y]=projPt(a.lng,a.lat);const r=(6+c*1.3)*u,halo=r+6*u,act=selAhass===a.code?" active":"";
+    g+=`<g class="mk${act}" data-code="${a.code}" tabindex="0" role="button" aria-label="${a.name}, ${c} kasus">
+      <circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${halo.toFixed(1)}"/>
+      <circle class="pt" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" style="stroke-width:${(2.4*u).toFixed(2)}"/>
+      <text x="${x.toFixed(1)}" y="${(y+2.4*u).toFixed(1)}" text-anchor="middle" font-size="${(7*u).toFixed(1)}" font-weight="700" fill="#fff">${c}</text></g>`;});
+  svg.innerHTML=g;
+  svg.querySelectorAll(".mk").forEach(mk=>{const code=mk.dataset.code,a=AHASS[code],c=byA[code]||0;
+    bindTip(mk,`<b>${a.name}</b><br>${a.kota}<br>${c} kasus`);
+    const pick=()=>{selAhass=code;renderMap(filtered());renderInfo(filtered());};
+    mk.addEventListener("click",()=>{if(!dragMoved)pick();});
+    mk.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});});
+}
+function zoomBy(f){if(!GEO||!vb)return;vb.w*=f;clampVB();renderMap(filtered());}
+function setupMapInteraction(){
+  const svg=document.getElementById("map");
+  let dragging=false,sx=0,sy=0,lx=0,ly=0;
+  svg.addEventListener("pointerdown",e=>{if(!GEO||!vb)return;dragging=true;dragMoved=false;sx=lx=e.clientX;sy=ly=e.clientY;svg.classList.add("grabbing");});
+  window.addEventListener("pointermove",e=>{if(!dragging)return;
+    if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>4)dragMoved=true;
+    const m=mapRect(),dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
+    if(!dragMoved)return;
+    vb.cx-=dx*(vb.w/m.w);vb.cy-=dy*((vb.w/ratio())/m.h);clampVB();svg.setAttribute("viewBox",vbStr());});
+  window.addEventListener("pointerup",()=>{if(dragging){dragging=false;svg.classList.remove("grabbing");}});
+  svg.addEventListener("wheel",e=>{if(!GEO||!vb)return;e.preventDefault();
+    const m=mapRect(),px=e.clientX-m.rect.left,py=e.clientY-m.rect.top,h=vb.w/ratio();
+    const ux=(vb.cx-vb.w/2)+(px/m.w)*vb.w, uy=(vb.cy-h/2)+(py/m.h)*h;
+    vb.w*=(e.deltaY<0?0.82:1.22);clampVB();
+    const h2=vb.w/ratio();
+    vb.cx=ux+vb.w*(0.5-px/m.w);vb.cy=uy+h2*(0.5-py/m.h);clampVB();renderMap(filtered());},{passive:false});
+  addEventListener("resize",()=>{if(GEO&&vb)renderMap(filtered());});
+}
+function renderInfo(rows){
+  const box=document.getElementById("info");
+  const byA={};rows.forEach(d=>byA[d.code]=(byA[d.code]||0)+1);
+  // default selection = AHASS with most cases
+  if(!selAhass||!(byA[selAhass])){
+    const codes=Object.keys(AHASS).filter(c=>byA[c]);
+    selAhass=codes.sort((a,b)=>byA[b]-byA[a])[0]||Object.keys(AHASS)[0];
+  }
+  const a=AHASS[selAhass], recs=rows.filter(d=>d.code===selAhass), c=recs.length;
+  const rankA=recs.filter(d=>d.rank==="A").length;
+  box.innerHTML=`
+    <div class="i-head"><span class="i-dot"></span><div><h4>${a.name}</h4><div class="code">Dealer Code ${a.code}</div></div></div>
+    <div class="i-count">
+      <div class="cbox"><div class="n">${c}</div><div class="l">kasus</div></div>
+      <div class="cbox"><div class="n">${new Set(recs.map(d=>d.sym)).size}</div><div class="l">symptom</div></div>
+      <div class="cbox"><div class="n">${rankA}</div><div class="l">Rank A</div></div>
+    </div>
+    <ul class="addr">
+      <li><span class="f">Alamat</span><span class="v">${a.alamat}</span></li>
+      <li><span class="f">Kelurahan</span><span class="v">${a.kelurahan}</span></li>
+      <li><span class="f">Kecamatan</span><span class="v">${a.kecamatan}</span></li>
+      <li><span class="f">Kab/Kota</span><span class="v">${a.kota}</span></li>
+      <li><span class="f">Provinsi</span><span class="v">${a.prov}</span></li>
+      <li><span class="f">Koordinat</span><span class="v mono">${a.lat}, ${a.lng}</span></li>
+    </ul>
+    <div class="dummy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+      <span>Koordinat & alamat ini <b>dummy</b>. Akan presisi setelah di-lookup ke database Dealer Code kamu.</span></div>`;
+}
+
+/* ---------------- table ---------------- */
+function renderTable(rows){
+  const tb=document.getElementById("tbody");tb.innerHTML="";
+  document.getElementById("tbl-count").textContent=`${rows.length} dari ${DATA.length} kasus`;
+  if(!rows.length){tb.innerHTML=`<tr><td colspan="9" class="empty">Tidak ada kasus pada filter ini.</td></tr>`;return;}
+  rows.forEach(d=>{const tr=document.createElement("tr");
+    tr.innerHTML=`<td class="mono">${d.no}</td><td>${MODEL_SHORT(d.model)}</td><td class="sym">${d.sym}</td>
+      <td>${d.part}</td><td><span class="badge b-${d.rank}">${d.rank}</span></td>
+      <td><span class="badge b-${d.efd}">${d.efd}</span></td><td class="mono">${d.mileage}</td>
+      <td>${AHASS[d.code]?AHASS[d.code].name:d.code}</td><td class="mono">${String(d.day).padStart(2,"0")} Nov</td>`;
+    tb.appendChild(tr);});
+}
+
+/* ---------------- master render ---------------- */
+function countBy(rows,key,order){
+  const m={};rows.forEach(d=>m[d[key]]=(m[d[key]]||0)+1);
+  const keys=order?order.filter(k=>m[k]!==undefined):Object.keys(m).sort((a,b)=>m[b]-m[a]);
+  return keys.map(k=>({label:key==="model"?MODEL_SHORT(k):k,full:k,v:m[k]||0}));
+}
+function render(){
+  const rows=filtered();
+  renderKPI(rows);
+  renderHype(rows);
+  renderBars("c-model",countBy(rows,"model").sort((a,b)=>b.v-a.v));
+  const sym=countBy(rows,"sym").sort((a,b)=>b.v-a.v).map(p=>({label:p.label.length>30?p.label.slice(0,28)+"…":p.label,full:p.full,v:p.v}));
+  renderBars("c-symptom",sym,{color:"var(--s2)"});
+  renderSeg("seg-rank","lg-rank",RANK_ORDER,rows.reduce((o,d)=>(o[d.rank]=(o[d.rank]||0)+1,o),{}),
+    {A:"var(--hot)",B:"var(--warn)",C:"var(--accent)"},{A:"Rank A (serius)",B:"Rank B (sedang)",C:"Rank C (ringan)"});
+  renderSeg("seg-efd","lg-efd",EFD_ORDER,rows.reduce((o,d)=>(o[d.efd]=(o[d.efd]||0)+1,o),{}),
+    {E:"var(--s1)",F:"var(--s2)",D:"var(--s3)"},{E:"Kategori E",F:"Kategori F",D:"Kategori D"});
+  renderBars("c-mileage",countBy(rows,"mileage",MILE_ORDER),{color:"var(--cool)"});
+  renderTimeline(rows);
+  renderMap(rows);
+  renderInfo(rows);
+  renderTable(rows);
+}
+
+/* map controls */
+document.getElementById("presets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!GEO)return;
+  document.querySelectorAll("#presets button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+  if(b.dataset.v==="indonesia")fitBox({x:0,y:0,w:GEO.W,h:GEO.H},1.04);else fitBox(GEO.sulawesi);
+  renderMap(filtered());});
+document.querySelector(".znav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!GEO)return;
+  if(b.dataset.z==="in")zoomBy(0.72);else if(b.dataset.z==="out")zoomBy(1.38);
+  else{fitBox(GEO.sulawesi);document.querySelectorAll("#presets button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v==="sulawesi"?"true":"false"));renderMap(filtered());}});
+setupMapInteraction();
+
+/* theme */
+document.getElementById("themeBtn").onclick=()=>{
+  const r=document.documentElement;
+  const dark=r.getAttribute("data-theme")==="dark"||(!r.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches);
+  r.setAttribute("data-theme",dark?"light":"dark");render();
+};
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>render());
+
+buildDropdowns();
+render();
+/* load geo then re-render map */
+fetch("idn.json").then(r=>r.json()).then(j=>{GEO=j;renderMap(filtered());renderInfo(filtered());})
+  .catch(()=>{document.getElementById("map").innerHTML=`<text x="12" y="24" font-size="11" fill="${CSS('--fg3')}">Peta tidak dapat dimuat.</text>`;});
+</script>
+
+</body>
+</html>
