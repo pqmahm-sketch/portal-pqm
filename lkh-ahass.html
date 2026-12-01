@@ -13,11 +13,8 @@ body{margin:0}
 img{max-width:100%}
 [hidden]{display:none!important}
 </style>
-<title>Monitor Kasus Motor</title>
+<title>Dashboard Monitoring LKH AHASS</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
 <style>
 /* Layout: sticky header → dropdown filter bar → KPI row → Hype Detector → chart grid → peta AHASS → detail table.
    Quality-control feel: cool blue accent, slightly blue-biased neutrals, status palette for severity. */
@@ -74,6 +71,9 @@ h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.01em;font-family:"Plus Jaka
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--surface);border-bottom:1px solid var(--line);}
 .head{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding-block:14px;}
 .brand{display:flex;align-items:center;gap:11px;min-width:0}
+html.embedded header{position:static}
+html.embedded .brand{display:none}
+html.embedded .head{justify-content:flex-end}
 .logo{width:34px;height:34px;border-radius:9px;flex:none;background:linear-gradient(135deg,var(--accent),var(--accent-ink));
   display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
 .brand h1{font-size:17px;font-weight:700;line-height:1.1}
@@ -265,10 +265,11 @@ footer code{background:var(--surface-2);border:1px solid var(--line);border-radi
 </style>
 </head>
 <body>
+<script>try{if(window.self!==window.top)document.documentElement.classList.add('embedded')}catch(e){document.documentElement.classList.add('embedded')}</script>
 <header><div class="wrap head">
   <div class="brand">
-    <div class="logo">PQM</div>
-    <div><h1>Monitor Kasus Motor</h1><div class="sub">Pemantauan kasus kualitas berbasis LKH</div></div>
+    <div class="logo">Q</div>
+    <div><h1>Dashboard Monitoring LKH AHASS</h1><div class="sub">Status laporan kualitas yang dibuat AHASS &amp; dikirim ke AHM</div></div>
   </div>
   <div class="meta">
     <span class="pill">LKH <b>W01</b></span>
