@@ -94,6 +94,11 @@ button{font-family:inherit;cursor:pointer}
   padding-right:max(clamp(24px,4vw,56px),env(safe-area-inset-right,0px))}
 .auth-card{width:100%;max-width:400px}
 .auth-card h2{font-size:24px;font-weight:700}
+.auth-brandrow{display:none;align-items:center;gap:11px;margin-bottom:22px}
+.auth-brandrow .auth-mark{width:40px;height:40px;border-radius:11px;background:var(--red);color:#fff;display:grid;place-items:center;font-family:var(--fdisp);font-weight:800;font-size:20px;flex:none}
+.auth-brandrow b{font-family:var(--fdisp);font-weight:800;font-size:16px;display:block;line-height:1.1}
+.auth-brandrow span{font-size:11.5px;color:var(--muted)}
+@media (max-width:980px){.auth-brandrow{display:flex}}
 .auth-sub{color:var(--ink-2);margin:6px 0 22px;font-size:14px}
 .seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:18px}
 .seg button{flex:1;border:0;background:transparent;color:var(--ink-2);padding:11px 8px;border-radius:9px;font-weight:650;font-size:13.5px}
@@ -227,7 +232,12 @@ tbody tr:hover{background:var(--surface-2)}
 .banner.yellow .bi{color:var(--yellow-strong)} .banner.red .bi{color:var(--red)}
 .banner b{font-weight:700}
 
-.filebox{border:1.5px dashed var(--line-2);border-radius:10px;padding:14px;text-align:center;color:var(--muted);font-size:12.5px;background:var(--surface-2)}
+.filebox{display:block;border:1.5px dashed var(--line-2);border-radius:10px;padding:14px;text-align:center;color:var(--muted);font-size:12.5px;background:var(--surface-2);cursor:pointer}
+.filebox:hover{border-color:var(--muted)}
+.servis-tbl th{padding:8px 10px}
+.servis-tbl td{padding:7px 10px;white-space:nowrap}
+.servis-tbl input,.servis-tbl select{padding:7px 9px;font-size:13px;min-width:120px}
+.servis-tbl input[type=number]{min-width:84px}
 .filebox .fl-main{color:var(--ink-2)} .filebox .fl-main b{color:var(--red)}
 .filebox .fl-fmt{margin-top:3px;font-size:11px}
 
@@ -328,16 +338,12 @@ tbody tr:hover{background:var(--surface-2)}
       <h1>Satu portal untuk kualitas Main Dealer Honda.</h1>
       <p>Sarana untuk mengumpulkan informasi kualitas dan monitoring pencapaian KPI PQM Main Dealer secara transparan dan real time.</p>
     </div>
-    <ul class="ab-list">
-      <li><span class="dot">✓</span><div><b>Laporan terpusat</b> — LKH MD, deklarasi PUD & pengajuan AMORE langsung ke AHM.</div></li>
-      <li><span class="dot">✓</span><div><b>Dashboard KPI</b> — pencapaian PUD, AMORE, dan ITI Feedback per Main Dealer.</div></li>
-      <li><span class="dot">✓</span><div><b>Akses terbatas</b> — hanya untuk akun terverifikasi Main Dealer & AHM.</div></li>
-    </ul>
     <div class="ab-foot">🔒 Informasi di dalam portal bersifat rahasia & internal.</div>
   </div>
 
   <div class="auth-panel">
     <div class="auth-card">
+      <div class="auth-brandrow"><div class="auth-mark">Q</div><div><b>Quality Portal</b><span>Product Quality Monitoring · AHM</span></div></div>
       <h2 id="authTitle">Masuk ke portal</h2>
       <p class="auth-sub" id="authSub">Gunakan akun terdaftar Anda untuk melanjutkan.</p>
 
@@ -548,11 +554,19 @@ function intro(t,p){return '<div class="page-intro"><h2>'+esc(t)+'</h2><p>'+esc(
 function banner(k,ic,title,html){return '<div class="banner '+k+'" style="margin-bottom:16px"><span class="bi">'+svg(ic,'ico')+'</span><div><b>'+esc(title)+'</b> — <span>'+html+'</span></div></div>'}
 function card(title,sub,inner,right,ic){return '<div class="card"><div class="card-h"><div class="ci">'+svg(ic||'chart','ico')+'</div><div><h3>'+esc(title)+'</h3>'+(sub?'<div class="sub">'+esc(sub)+'</div>':'')+'</div>'+(right?'<div class="r">'+right+'</div>':'')+'</div>'+inner+'</div>'}
 function fld(label,inner,req,hint){return '<label class="fld"><span class="fld-l">'+esc(label)+(req?' <span class="req">*</span>':'')+'</span>'+inner+(hint?'<span class="fld-h">'+esc(hint)+'</span>':'')+'</label>'}
-function inp(name,ph,val,type){return '<input type="'+(type||'text')+'" data-field="'+name+'" placeholder="'+esc(ph||'')+'" value="'+esc(val||'')+'">'}
-function sel(name,opts,val){return '<select data-field="'+name+'">'+opts.map(function(o){return '<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>'}
-function ta(name,ph,val){return '<textarea data-field="'+name+'" placeholder="'+esc(ph||'')+'">'+esc(val||'')+'</textarea>'}
-function fileBox(fmt){return '<div class="filebox"><div class="fl-main">📎 Seret berkas ke sini atau <b>pilih berkas</b></div><div class="fl-fmt">'+esc(fmt||'JPG, JPEG, PNG · maks 10 MB')+'</div></div>'}
-function photo(label){return '<div class="fld"><span class="fld-l">'+esc(label)+'</span>'+fileBox('JPG, JPEG, PNG · maks 10 MB')+'</div>'}
+function inp(name,ph,val,type,req){return '<input type="'+(type||'text')+'" data-field="'+name+'"'+(req?' data-req="1"':'')+' placeholder="'+esc(ph||'')+'" value="'+esc(val||'')+'">'}
+function sel(name,opts,val,req){return '<select data-field="'+name+'"'+(req?' data-req="1"':'')+'>'+opts.map(function(o){return '<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>'}
+function ta(name,ph,val,req){return '<textarea data-field="'+name+'"'+(req?' data-req="1"':'')+' placeholder="'+esc(ph||'')+'">'+esc(val||'')+'</textarea>'}
+function fileBox(fmt,opt){opt=opt||{};return '<label class="filebox"><input type="file" accept="'+(opt.accept||'.jpg,.jpeg,.png')+'"'+(opt.multiple?' multiple':'')+' data-file hidden><div class="fl-main">📎 Seret berkas ke sini atau <b>pilih berkas</b></div><div class="fl-fmt">'+esc(fmt||'JPG, JPEG, PNG · maks 10 MB')+'</div></label>'}
+function photo(label){return '<div class="fld"><span class="fld-l">'+esc(label)+'</span>'+fileBox('JPG, JPEG, PNG · maks 10 MB · boleh &gt;1 foto',{multiple:true})+'</div>'}
+function servisRow(){return '<tr>'
+ +'<td><select data-scol="tipe"><option>KPB 1</option><option>KPB 2</option><option>KPB 3</option><option>KPB 4</option><option>Lainnya</option></select></td>'
+ +'<td><input type="date" data-scol="tgl"></td>'
+ +'<td><input type="text" data-scol="ahass" placeholder="Nama AHASS"></td>'
+ +'<td><input type="number" data-scol="km" placeholder="KM"></td>'
+ +'<td><input type="text" data-scol="keluhan" placeholder="Keluhan"></td>'
+ +'<td style="text-align:center"><button type="button" class="icon-btn btn-sm" style="width:30px;height:30px" data-action="servis-del" title="Hapus baris">✕</button></td></tr>'}
+function collectServis(){var rows=[];$$('#servisBody tr').forEach(function(tr){var o={};$$('[data-scol]',tr).forEach(function(el){o[el.getAttribute('data-scol')]=el.value});rows.push(o)});return rows}
 function sec(title,inner,sub,ic){return card(title,sub,'<div class="card-pad">'+inner+'</div>',null,ic||'doc')}
 function pillClass(st){return {draft:'draft',terkirim:'sent',diperiksa:'review',selesai:'selesai',diajukan:'diajukan',disetujui:'disetujui',ditolak:'ditolak',diproses:'diproses',diterima:'diterima'}[st]||'review'}
 function pillLabel(st){return {draft:'Draft',terkirim:'Terkirim',diperiksa:'Diperiksa',selesai:'Selesai',diajukan:'Diajukan',disetujui:'Disetujui',ditolak:'Ditolak',diproses:'Diproses',diterima:'Diterima'}[st]||st}
@@ -572,9 +586,7 @@ function views(v){return ({home:vHome,'lkh-ahass':vLkhAhass,'lkh-input':vLkhInpu
 function vLkhAhass(){
  var t=document.documentElement.getAttribute('data-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light');
  return intro('Dashboard Monitoring LKH AHASS','Status laporan kualitas yang telah dibuat oleh AHASS dan telah dikirim ke AHM.')
-  +'<div class="card" style="overflow:hidden"><div style="position:relative;width:100%;height:calc(100vh - 170px);min-height:560px">'
-  +'<iframe id="ahassFrame" src="lkh-ahass.html?theme='+t+'" title="Dashboard LKH AHASS" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block"></iframe>'
-  +'</div></div>';
+  +'<iframe id="ahassFrame" src="lkh-ahass.html?theme='+t+'" title="Dashboard LKH AHASS" scrolling="no" style="width:100%;border:0;display:block;height:1400px"></iframe>';
 }
 
 /* ---------- HOME ---------- */
@@ -592,19 +604,18 @@ function vHome(){
 /* ---------- LKH INPUT (MD) ---------- */
 function vLkhInput(){
  var u=S.user.org;
- var f1=fld('Main Dealer',sel('md',MD_LIST,u),true)+fld('No. LKH MD',inp('id','otomatis saat disimpan','','text'),false,'Dibuat otomatis oleh sistem')+fld('Judul Laporan',inp('judul','cth. Keausan tidak wajar kampas rem depan'),true)+fld('Nama PIC MD',inp('pic','Nama penanggung jawab'))+fld('No. Telp PIC',inp('telp','08xx','','tel'))+fld('Tanggal pembuatan LKH',inp('tgl','','2026-11-25','date'),true);
- var f2=fld('Type Motor',sel('tipe',TYPE_MOTOR),true)+fld('No. Rangka',inp('rangka','MH1...'),true)+fld('No. Mesin',inp('mesin','JF..'),true)+fld('KM',inp('km','0','','number'))+fld('No. Polisi',inp('nopol','B 1234 XX'))+fld('No. Part',inp('partNo','cth. 06455-K1A-N01'))+fld('Nama Part',inp('namaPart','cth. Pad Set, FR.'))+fld('Symptom',inp('symptom','cth. Keausan tidak wajar'))+fld('Rank',sel('rank',['A','B','C']),true)+fld('No. Klaim',inp('claim','CLM-2026-xxxxx'));
- var f3=fld('No. AHASS',inp('ahassNo','cth. 00137'),true)+fld('Nama AHASS',inp('ahassNama','cth. Indako Makmur'),true)+fld('Nama Konsumen',inp('konsumen','Nama konsumen'))+fld('No. Telp Konsumen',inp('telpKons','08xx','','tel'))+fld('Tgl. Pembelian',inp('tglBeli','','','date'))+fld('Tgl. Kejadian',inp('tglKejadian','','','date'))+fld('Tgl. AHASS Terima Info',inp('tglAhass','','','date'))+fld('Tgl. MD Terima Info',inp('tglMd','','','date'))+fld('Pekerjaan',inp('kerja','Pekerjaan konsumen'))+fld('Kota',inp('kota','Kota'))+'<div class="full">'+fld('Alamat',inp('alamat','Alamat konsumen'))+'</div>';
- var f4='<div class="full">'+fld('Kronologis Kejadian',ta('kronologi','Jelaskan kronologi kejadian...'),true)+'</div><div class="full">'+fld('Riwayat Servis (KPB I–IV, dst.)',ta('servis','Tanggal · No. AHASS · KM · Keluhan tiap kunjungan servis...'))+'</div><div class="full">'+fld('Analisa AHASS',ta('analisaAhass','Analisa teknis dari AHASS...'))+'</div><div class="full">'+fld('Analisa Main Dealer',ta('analisaMd','Analisa & kesimpulan Main Dealer...'),true)+'</div><div class="full">'+fld('Catatan',ta('catatan','Catatan tambahan (opsional)'))+'</div>';
+ var f2=fld('Type Motor',sel('tipe',TYPE_MOTOR,null,true),true)+fld('No. Rangka',inp('rangka','MH1...','','text',true),true)+fld('No. Mesin',inp('mesin','JF..','','text',true),true)+fld('KM',inp('km','0','','number',true),true)+fld('No. Polisi',inp('nopol','B 1234 XX','','text',true),true)+fld('No. Part',inp('partNo','cth. 06455-K1A-N01','','text',true),true)+fld('Nama Part',inp('namaPart','cth. Pad Set, FR.','','text',true),true)+fld('Symptom',inp('symptom','cth. Keausan tidak wajar','','text',true),true)+fld('Rank',sel('rank',['A','B','C'],null,true),true);
+ var f3=fld('No. AHASS',inp('ahassNo','cth. 00137','','text',true),true)+fld('Nama AHASS',inp('ahassNama','cth. Indako Makmur','','text',true),true)+fld('Nama Konsumen',inp('konsumen','Nama konsumen','','text',true),true)+fld('No. Telp Konsumen',inp('telpKons','08xx','','tel',true),true)+fld('Tgl. Pembelian',inp('tglBeli','','','date',true),true)+fld('Tgl. Kejadian',inp('tglKejadian','','','date',true),true)+fld('Tgl. AHASS Terima Info',inp('tglAhass','','','date',true),true)+fld('Tgl. MD Terima Info',inp('tglMd','','','date',true),true)+fld('Pekerjaan',inp('kerja','Pekerjaan konsumen','','text',true),true)+fld('Kota',inp('kota','Kota','','text',true),true)+'<div class="full">'+fld('Alamat',inp('alamat','Alamat konsumen','','text',true),true)+'</div>';
+ var servisTbl='<div class="full"><span class="fld-l" style="display:block;margin-bottom:7px">Riwayat Servis <span class="req">*</span></span><div class="tbl-wrap"><table class="servis-tbl"><thead><tr><th>Tipe Servis</th><th>Tanggal</th><th>Nama AHASS</th><th>KM</th><th>Keluhan</th><th></th></tr></thead><tbody id="servisBody">'+servisRow()+'</tbody></table></div><div style="margin-top:9px"><button type="button" class="btn btn-ghost btn-sm" data-action="servis-add">'+svg('doc','ico')+' + Tambah Baris</button></div></div>';
+ var f4='<div class="full">'+fld('Kronologis Kejadian',ta('kronologi','Jelaskan kronologi kejadian...','',true),true)+'</div>'+servisTbl+'<div class="full">'+fld('Analisa AHASS',ta('analisaAhass','Analisa teknis dari AHASS...','',true),true)+'</div><div class="full">'+fld('Analisa Main Dealer',ta('analisaMd','Analisa & kesimpulan Main Dealer...','',true),true)+'</div><div class="full">'+fld('Catatan',ta('catatan','Catatan tambahan (opsional)'))+'</div>';
  var fphoto='<div class="form-grid g3">'+photo('Foto Tampak Depan')+photo('Foto Tampak Belakang')+photo('Foto Tampak Kanan')+photo('Foto Tampak Kiri')+photo('Foto Part Bermasalah')+photo('Foto Nomor Rangka')+photo('Foto Nomor Mesin')+photo('Foto Tempat Kejadian')+photo('Foto Analisa Main Dealer')+'</div>';
 
- var html=intro('Input Laporan Kualitas Honda Main Dealer','Lengkapi laporan sesuai formulir LKH MD. Simpan sebagai draft untuk dilanjutkan, atau kirim ke AHM untuk diperiksa & dinilai.');
+ var html=intro('Input Laporan Kualitas Honda Main Dealer','Lengkapi laporan sesuai formulir LKH MD. Simpan sebagai draft untuk dilanjutkan, atau kirim ke AHM untuk diperiksa & dinilai. Kolom bertanda * wajib diisi.');
  html+='<form id="formLkh" class="stack">'
- +sec('Informasi Laporan','<div class="form-grid">'+f1+'</div>',null,'doc')
  +sec('Data Unit Motor','<div class="form-grid">'+f2+'</div>',null,'box')
  +sec('Informasi Konsumen & AHASS','<div class="form-grid">'+f3+'</div>',null,'eye')
- +sec('Kronologis, Riwayat & Analisa',f4,null,'doc')
- +sec('Lampiran Foto','<div class="fld-h" style="margin:-4px 0 10px">Setiap foto menerima format JPG, JPEG, dan PNG dengan ukuran maksimal 10 MB.</div>'+fphoto,null,'eye')
+ +sec('Kronologis, Riwayat & Analisa','<div class="form-grid">'+f4+'</div>',null,'doc')
+ +sec('Lampiran Foto','<div class="fld-h" style="margin:-4px 0 10px">Setiap lampiran menerima format JPG, JPEG, PNG (maks 10 MB) dan boleh lebih dari satu foto per kolom.</div>'+fphoto,null,'eye')
  +'<div class="card"><div class="card-pad form-actions"><div class="spacer"></div><button type="button" class="btn btn-ghost" data-action="lkh-draft">'+svg('doc','ico')+' Simpan sebagai Draft</button><button type="button" class="btn btn-primary" data-action="lkh-send">'+svg('check','ico')+' Kirim ke AHM</button></div></div>'
  +'</form>';
 
@@ -658,7 +669,7 @@ function vPudInput(){
   +fld('No. AHASS',inp('ahassNo','cth. 00137'),true)+fld('Nama AHASS',inp('ahassNama','cth. Indako Makmur'),true)
   +fld('Tanggal Pernyataan Deklarasi',inp('tgl','','2026-11-25','date'),true)+fld('Status Deklarasi',inp('_stat','Diajukan setelah dikirim','Diajukan setelah dikirim'),false)
   +fld('No. Frame',inp('frame','MH1...'),true)+fld('No. Engine',inp('engine','JF..'),true)
-  +'<div class="full">'+fld('Upload Surat Pernyataan Deklarasi',fileBox('PDF · maks 10 MB'),true,'Format berkas: PDF')+'</div>'
+  +'<div class="full">'+fld('Upload Surat Pernyataan Deklarasi',fileBox('PDF · maks 10 MB',{accept:'.pdf'}),true,'Format berkas: PDF')+'</div>'
   +'</div>',null,'box')
   +'<div class="card"><div class="card-pad form-actions"><div class="spacer"></div><button type="button" class="btn btn-ghost" data-action="pud-draft">'+svg('doc','ico')+' Simpan Draft</button><button type="button" class="btn btn-primary" data-action="pud-send">'+svg('check','ico')+' Ajukan ke AHM</button></div></div></form>';
  // disable the status field after render
@@ -684,7 +695,7 @@ function vPudApproval(){
 function vAmBanding(){
  var u=S.user.org;
  var html=intro('Banding Penilaian Video LCR','Ajukan banding atas hasil penilaian video treatment LCR yang menurut Anda belum sesuai.');
- html+='<form id="formBnd" class="stack">'+sec('Form Banding','<div class="form-grid">'+fld('Main Dealer',sel('md',MD_LIST,u),true)+fld('No. AHASS',inp('ahassNo','cth. 00137'),true)+fld('Nama AHASS',inp('ahassNama','cth. Indako Makmur'),true)+fld('No. Claim',inp('claim','CLM-2026-xxxxx'),true)+fld('No. Rangka',inp('rangka','MH1...'),true)+'<div class="full">'+fld('Alasan Pengajuan Banding',ta('alasan','Jelaskan alasan banding & rujukan SOP yang relevan...'),true)+'</div><div class="full">'+fld('Bukti Pendukung',fileBox('JPEG, JPG, PNG · maks 10 MB'),true,'Format foto: JPEG, JPG, PNG — maksimal 10 MB')+'</div></div>',null,'video')
+ html+='<form id="formBnd" class="stack">'+sec('Form Banding','<div class="form-grid">'+fld('Main Dealer',sel('md',MD_LIST,u),true)+fld('No. AHASS',inp('ahassNo','cth. 00137'),true)+fld('Nama AHASS',inp('ahassNama','cth. Indako Makmur'),true)+fld('No. Claim',inp('claim','CLM-2026-xxxxx'),true)+fld('No. Rangka',inp('rangka','MH1...'),true)+'<div class="full">'+fld('Alasan Pengajuan Banding',ta('alasan','Jelaskan alasan banding & rujukan SOP yang relevan...'),true)+'</div><div class="full">'+fld('Bukti Pendukung',fileBox('JPEG, JPG, PNG · maks 10 MB · boleh &gt;1 foto',{multiple:true}),true,'Format foto: JPEG, JPG, PNG — maksimal 10 MB')+'</div></div>',null,'video')
  +'<div class="card"><div class="card-pad form-actions"><div class="spacer"></div><button type="button" class="btn btn-ghost" data-action="bnd-draft">'+svg('doc','ico')+' Simpan Draft</button><button type="button" class="btn btn-primary" data-action="bnd-send">'+svg('check','ico')+' Kirim Banding</button></div></div></form>';
  var bnd=SUBS.filter(function(s){return s.type==='banding'&&s.md===u});
  html+='<div style="margin-top:16px">'+card('Riwayat Banding','Status & hasil mengikuti tinjauan AHM','<div class="tbl-wrap"><table><thead><tr><th>No. ID Banding</th><th>Tanggal Pengajuan</th><th>No. AHASS</th><th>Nama AHASS</th><th>No. Claim</th><th>No. Rangka</th><th>Status Banding</th><th>Hasil Banding</th></tr></thead><tbody>'+(bnd.length?bnd.slice().reverse().map(function(s){return '<tr><td class="t-title">'+esc(s.id)+'</td><td>'+esc(s.tgl)+'</td><td>'+esc(s.ahassNo)+'</td><td>'+esc(s.ahassNama)+'</td><td>'+esc(s.claim)+'</td><td>'+esc(s.rangka)+'</td><td>'+pill(s.status)+'</td><td>'+(s.hasil&&s.hasil!=='-'?'<b>'+esc(s.hasil)+'</b>':'—')+'</td></tr>'}).join(''):'<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:26px">Belum ada banding.</td></tr>')+'</tbody></table></div>',null,'video')+'</div>';
@@ -795,6 +806,7 @@ function postRender(){
  if(S.view==='adm-form'){var fs=$('#formSel');if(fs)fs.addEventListener('change',function(){S._formSel=fs.value;render()});}
  if(S.view==='pud-input'){var ds=$('#formPud [data-field="_stat"]');if(ds)ds.disabled=true;}
  if(S.view==='amore-tinjau'){var selEl=$('#formTinjau [data-field="id"]');if(selEl){var fill=function(){var id=selEl.value.split(' — ')[0];var r=byId(id);if(r){['ahassNo','ahassNama','claim','rangka'].forEach(function(k){var el=$('#formTinjau [data-field="'+k+'"]');if(el)el.value=r[k]||''})}};selEl.addEventListener('change',fill);fill();}}
+ if(S.view==='lkh-ahass'){var afr=$('#ahassFrame');if(afr){var fit=function(){try{var hh=afr.contentWindow.document.documentElement.scrollHeight;if(hh&&hh>200)afr.style.height=hh+'px'}catch(e){}};afr.addEventListener('load',fit);setTimeout(fit,500);setTimeout(fit,1500);}}
  syncNav();
 }
 
@@ -835,6 +847,7 @@ function addSub(formId,type,status,pref,label){
  if(!rec.judul)rec.judul=f.judul||label;
  SUBS.push(rec);saveSubs();return rec;
 }
+function lkhPostProcess(rec){var f=collect($('#formLkh'));var j=(f.tipe||'')+(f.symptom?(' – '+f.symptom):(f.namaPart?(' – '+f.namaPart):''));rec.judul=j.trim()||'Laporan kualitas';rec.servis=collectServis();saveSubs();}
 
 /* ============ EVENTS ============ */
 document.addEventListener('click',function(e){
@@ -845,12 +858,15 @@ document.addEventListener('click',function(e){
  if(el.hasAttribute('data-setrole')){var r=el.getAttribute('data-setrole');if(r===S.role)return;S.role=r;S.user=r==='ahm'?{name:'Admin PQM',org:'AHM · PT Astra Honda Motor',email:'pqm@ahm.co.id'}:{name:'Budi Santoso',org:'B10 · PT Indako Trading Co.',email:'budi@indako.co.id'};$$('.role-switch [data-setrole]').forEach(function(b){b.setAttribute('aria-pressed',b===el?'true':'false')});applyUser();buildNav();if(!validViews(r)[S.view])S.view='home';render();toast('Mode diganti',r==='ahm'?'Anda melihat portal sebagai pengguna AHM.':'Anda melihat portal sebagai Main Dealer.','blue');return}
  var act=el.getAttribute('data-action');if(act)handleAction(act,el);
 });
+document.addEventListener('change',function(e){var i=e.target;if(i&&i.matches&&i.matches('input[type=file][data-file]')){var n=i.files?i.files.length:0,box=i.closest('.filebox');if(box){var m=box.querySelector('.fl-main');if(m)m.innerHTML=n?('✓ <b>'+n+' berkas dipilih</b>'):'📎 Seret berkas ke sini atau <b>pilih berkas</b>';}}});
 function handleAction(act,el){
  switch(act){
  case 'logout':S.authed=false;$('#app').classList.remove('on');$('#auth').style.display='grid';window.scrollTo(0,0);break;
  case 'theme':toggleTheme();break;
- case 'lkh-draft':addSub('formLkh','lkh','draft','LKHMD','Laporan kualitas');toast('Draft tersimpan','Laporan disimpan sebagai draft dan masih bisa diedit.','yellow');render();break;
- case 'lkh-send':addSub('formLkh','lkh','terkirim','LKHMD','Laporan kualitas');toast('Laporan terkirim','Laporan kualitas telah dikirim ke AHM untuk diperiksa.');setView('lkh-dash');break;
+ case 'servis-add':{var tb=document.getElementById('servisBody');if(tb)tb.insertAdjacentHTML('beforeend',servisRow());break;}
+ case 'servis-del':{var tr=el.closest('tr'),tb2=document.getElementById('servisBody');if(tb2&&tb2.children.length>1)tr.remove();else toast('Minimal 1 baris','Riwayat Servis harus memiliki minimal satu baris.','yellow');break;}
+ case 'lkh-draft':{var dr=addSub('formLkh','lkh','draft','LKHMD','Laporan kualitas');lkhPostProcess(dr);toast('Draft tersimpan','Laporan disimpan sebagai draft dan masih bisa diedit.','yellow');render();break;}
+ case 'lkh-send':{var form=$('#formLkh'),miss=null;$$('[data-req]',form).forEach(function(x){if(!miss&&!String(x.value||'').trim())miss=x});if(miss){try{miss.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}miss.focus();miss.style.borderColor='var(--crit)';toast('Lengkapi data wajib','Masih ada kolom bertanda * yang belum diisi.','red');break;}var sr=addSub('formLkh','lkh','terkirim','LKHMD','Laporan kualitas');lkhPostProcess(sr);toast('Laporan terkirim','Laporan kualitas telah dikirim ke AHM untuk diperiksa.');setView('lkh-dash');break;}
  case 'lkh-sinkdraft':{var r=byId(el.getAttribute('data-id'));if(r){r.status='terkirim';saveSubs();toast('Draft dikirim',r.id+' telah dikirim ke AHM.');render();}break;}
  case 'pud-draft':addSub('formPud','pud','draft','PUD','Deklarasi PUD');toast('Draft tersimpan','Deklarasi disimpan sebagai draft.','yellow');render();break;
  case 'pud-send':addSub('formPud','pud','diajukan','PUD','Deklarasi PUD');toast('Deklarasi diajukan','Deklarasi PUD dikirim ke AHM untuk persetujuan.');render();break;
@@ -903,6 +919,7 @@ function applyUser(){$('#uName').textContent=S.user.name;$('#uRole').textContent
 $('#authForm').addEventListener('submit',function(e){e.preventDefault();S.user=S.role==='ahm'?{name:'Admin PQM',org:'AHM · PT Astra Honda Motor',email:$('#auEmail').value||'pqm@ahm.co.id'}:{name:'Budi Santoso',org:'B10 · PT Indako Trading Co.',email:$('#auEmail').value||'budi@indako.co.id'};enterApp();});
 function enterApp(){S.authed=true;S.view='home';$('#auth').style.display='none';$('#app').classList.add('on');applyUser();buildNav();render();}
 if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme:dark)');if(mq.addEventListener)mq.addEventListener('change',function(){if(S.authed&&!document.documentElement.getAttribute('data-theme'))render()})}
+window.addEventListener('message',function(e){var d=e&&e.data;if(d&&d.type==='qp-ahass-height'){var fr=document.getElementById('ahassFrame');if(fr&&d.h>200)fr.style.height=(d.h+4)+'px';}});
 })();
 </script>
 </body>

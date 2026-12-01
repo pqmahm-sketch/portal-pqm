@@ -71,10 +71,7 @@ h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.01em;font-family:"Plus Jaka
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--surface);border-bottom:1px solid var(--line);}
 .head{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding-block:14px;}
 .brand{display:flex;align-items:center;gap:11px;min-width:0}
-html.embedded header{position:static}
-html.embedded .brand{display:none}
-html.embedded .head{justify-content:flex-end}
-html.embedded #themeBtn{display:none}
+html.embedded header{display:none}
 .logo{width:34px;height:34px;border-radius:9px;flex:none;background:linear-gradient(135deg,var(--accent),var(--accent-ink));
   display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
 .brand h1{font-size:17px;font-weight:700;line-height:1.1}
@@ -273,9 +270,6 @@ footer code{background:var(--surface-2);border:1px solid var(--line);border-radi
     <div><h1>Dashboard Monitoring LKH AHASS</h1><div class="sub">Status laporan kualitas yang dibuat AHASS &amp; dikirim ke AHM</div></div>
   </div>
   <div class="meta">
-    <span class="pill">LKH <b>W01</b></span>
-    <span class="pill">Periode <b>Nov 2026</b></span>
-    <span class="pill">HSO <b>Makassar</b></span>
     <button class="tbtn" id="themeBtn" title="Ganti tema">◐ Tema</button>
   </div>
 </div></header>
@@ -708,7 +702,9 @@ function render(){
   renderMap(rows);
   renderInfo(rows);
   renderTable(rows);
+  if(window.self!==window.top)postHeight();
 }
+function postHeight(){try{parent.postMessage({type:"qp-ahass-height",h:document.documentElement.scrollHeight},"*")}catch(e){}}
 
 /* map controls */
 document.getElementById("presets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!GEO)return;
@@ -730,11 +726,12 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>rende
 /* sinkron tema dengan portal induk saat di-embed */
 (function(){try{var pt=new URLSearchParams(location.search).get("theme");if(pt==="dark"||pt==="light")document.documentElement.setAttribute("data-theme",pt);}catch(e){}})();
 window.addEventListener("message",function(e){var d=e&&e.data;if(d&&d.type==="qp-theme"&&(d.theme==="dark"||d.theme==="light")){document.documentElement.setAttribute("data-theme",d.theme);render();}});
+window.addEventListener("resize",function(){if(window.self!==window.top)postHeight()});
 
 buildDropdowns();
 render();
 /* load geo then re-render map */
-fetch("idn.json").then(r=>r.json()).then(j=>{GEO=j;renderMap(filtered());renderInfo(filtered());})
+fetch("idn.json").then(r=>r.json()).then(j=>{GEO=j;renderMap(filtered());renderInfo(filtered());if(window.self!==window.top)postHeight();})
   .catch(()=>{document.getElementById("map").innerHTML=`<text x="12" y="24" font-size="11" fill="${CSS('--fg3')}">Peta tidak dapat dimuat.</text>`;});
 </script>
 
