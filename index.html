@@ -439,8 +439,8 @@ function svg(name,cls){return '<svg class="'+(cls||'ico')+'" viewBox="0 0 24 24"
 function navForRole(role){
  if(role==='ahm') return [
   {id:'home',label:'Home',icon:'home'},
-  {id:'lkh',label:'LKH MD',icon:'doc',children:[{id:'lkh-riwayat',label:'Riwayat LKH MD'},{id:'lkh-review',label:'Review Laporan'},{id:'lkh-dash',label:'Dashboard'}]},
   {id:'lkh-ahass',label:'LKH AHASS',icon:'pin'},
+  {id:'lkh',label:'LKH MD',icon:'doc',children:[{id:'lkh-riwayat',label:'Riwayat LKH MD'},{id:'lkh-review',label:'Review Laporan'},{id:'lkh-dash',label:'Dashboard'}]},
   {id:'pud',label:'PUD',icon:'box',children:[{id:'pud-approval',label:'Approval Deklarasi PUD'},{id:'pud-dash',label:'Dashboard'}]},
   {id:'amore',label:'AMORE',icon:'video',children:[{id:'amore-rbanding',label:'Riwayat Banding'},{id:'amore-tinjau',label:'Tinjau Ulang'},{id:'amore-dash',label:'Dashboard'}]},
   {id:'iti',label:'ITI Feedback',icon:'grad'},
@@ -449,8 +449,8 @@ function navForRole(role){
  ];
  return [
   {id:'home',label:'Home',icon:'home'},
-  {id:'lkh',label:'LKH MD',icon:'doc',children:[{id:'lkh-input',label:'Input Laporan'},{id:'lkh-dash',label:'Dashboard'}]},
   {id:'lkh-ahass',label:'LKH AHASS',icon:'pin'},
+  {id:'lkh',label:'LKH MD',icon:'doc',children:[{id:'lkh-input',label:'Input Laporan'},{id:'lkh-dash',label:'Dashboard'}]},
   {id:'pud',label:'PUD',icon:'box',children:[{id:'pud-input',label:'Deklarasi PUD'},{id:'pud-dash',label:'Dashboard'}]},
   {id:'amore',label:'AMORE',icon:'video',children:[{id:'amore-banding',label:'Banding Penilaian'},{id:'amore-sampling',label:'Sampling Ulang'},{id:'amore-dash',label:'Dashboard'}]},
   {id:'iti',label:'ITI Feedback',icon:'grad'}
@@ -458,7 +458,7 @@ function navForRole(role){
 }
 var TITLES={home:['Quality Portal','Home'],
 'lkh-input':['LKH MD','Input Laporan'],'lkh-dash':['LKH MD','Dashboard Laporan'],'lkh-riwayat':['LKH MD','Riwayat LKH MD'],'lkh-review':['LKH MD','Review Laporan'],
-'lkh-ahass':['LKH AHASS','Monitoring Kasus AHASS'],
+'lkh-ahass':['LKH AHASS','Dashboard Monitoring LKH AHASS'],
 'pud-input':['PUD','Deklarasi PUD'],'pud-dash':['PUD','Dashboard Pencapaian'],'pud-approval':['PUD','Approval Deklarasi PUD'],
 'amore-banding':['AMORE','Banding Penilaian Video'],'amore-sampling':['AMORE','Sampling Ulang Video'],'amore-dash':['AMORE','Dashboard Pencapaian'],'amore-rbanding':['AMORE','Riwayat Banding'],'amore-tinjau':['AMORE','Tinjau Ulang'],
 'iti':['ITI Feedback','Dashboard Pencapaian'],'adm-form':['Administrasi AHM','Kelola Form & Kolom']};
@@ -570,7 +570,7 @@ function views(v){return ({home:vHome,'lkh-ahass':vLkhAhass,'lkh-input':vLkhInpu
 
 /* ---------- LKH AHASS (embed dashboard) ---------- */
 function vLkhAhass(){
- return intro('LKH AHASS — Monitoring Kasus','Pemantauan kasus kualitas dari laporan LKH AHASS: deteksi symptom berulang (hype), sebaran per model, rank, kategori E/F/D, mileage, waktu kejadian, dan peta lokasi AHASS pelapor.')
+ return intro('Dashboard Monitoring LKH AHASS','Status laporan kualitas yang telah dibuat oleh AHASS dan telah dikirim ke AHM.')
   +'<div class="card" style="overflow:hidden"><div style="position:relative;width:100%;height:calc(100vh - 170px);min-height:560px">'
   +'<iframe src="lkh-ahass.html" title="Dashboard LKH AHASS" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block"></iframe>'
   +'</div></div>';
