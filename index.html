@@ -570,9 +570,10 @@ function views(v){return ({home:vHome,'lkh-ahass':vLkhAhass,'lkh-input':vLkhInpu
 
 /* ---------- LKH AHASS (embed dashboard) ---------- */
 function vLkhAhass(){
+ var t=document.documentElement.getAttribute('data-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light');
  return intro('Dashboard Monitoring LKH AHASS','Status laporan kualitas yang telah dibuat oleh AHASS dan telah dikirim ke AHM.')
   +'<div class="card" style="overflow:hidden"><div style="position:relative;width:100%;height:calc(100vh - 170px);min-height:560px">'
-  +'<iframe src="lkh-ahass.html" title="Dashboard LKH AHASS" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block"></iframe>'
+  +'<iframe id="ahassFrame" src="lkh-ahass.html?theme='+t+'" title="Dashboard LKH AHASS" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block"></iframe>'
   +'</div></div>';
 }
 
@@ -890,7 +891,7 @@ function addFieldModal(){
 function openConfirm(title,msg,onYes){openModal('<div class="modal-h"><h3>'+esc(title)+'</h3><button class="x" data-action="modal-close">✕</button></div><div class="modal-b"><p style="margin:0 0 4px;color:var(--ink-2)">'+esc(msg)+'</p><div class="divider"></div><div class="form-actions"><div class="spacer"></div><button class="btn btn-ghost" data-action="modal-close">Batal</button><button class="btn btn-primary" id="cfYes">Ya, lanjutkan</button></div></div>');$('#cfYes').addEventListener('click',onYes);}
 
 /* ============ THEME / SIDEBAR / USER ============ */
-function toggleTheme(){var cur=document.documentElement.getAttribute('data-theme'),sysDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches,next=cur?(cur==='dark'?'light':'dark'):(sysDark?'light':'dark');document.documentElement.setAttribute('data-theme',next);store.set('theme',next);render();}
+function toggleTheme(){var cur=document.documentElement.getAttribute('data-theme'),sysDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches,next=cur?(cur==='dark'?'light':'dark'):(sysDark?'light':'dark');document.documentElement.setAttribute('data-theme',next);store.set('theme',next);var fr=document.getElementById('ahassFrame');if(fr&&fr.contentWindow){try{fr.contentWindow.postMessage({type:'qp-theme',theme:next},'*')}catch(e){}return;}render();}
 (function(){var t=store.get('theme',null);if(t)document.documentElement.setAttribute('data-theme',t);})();
 function openSidebar(){$('#sidebar').classList.add('open');$('#sbBackdrop').classList.add('on')}
 function closeSidebar(){$('#sidebar').classList.remove('open');$('#sbBackdrop').classList.remove('on')}

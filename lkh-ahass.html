@@ -74,6 +74,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:va
 html.embedded header{position:static}
 html.embedded .brand{display:none}
 html.embedded .head{justify-content:flex-end}
+html.embedded #themeBtn{display:none}
 .logo{width:34px;height:34px;border-radius:9px;flex:none;background:linear-gradient(135deg,var(--accent),var(--accent-ink));
   display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
 .brand h1{font-size:17px;font-weight:700;line-height:1.1}
@@ -726,6 +727,9 @@ document.getElementById("themeBtn").onclick=()=>{
   r.setAttribute("data-theme",dark?"light":"dark");render();
 };
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>render());
+/* sinkron tema dengan portal induk saat di-embed */
+(function(){try{var pt=new URLSearchParams(location.search).get("theme");if(pt==="dark"||pt==="light")document.documentElement.setAttribute("data-theme",pt);}catch(e){}})();
+window.addEventListener("message",function(e){var d=e&&e.data;if(d&&d.type==="qp-theme"&&(d.theme==="dark"||d.theme==="light")){document.documentElement.setAttribute("data-theme",d.theme);render();}});
 
 buildDropdowns();
 render();
