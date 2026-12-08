@@ -11,6 +11,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { HStack } from '@astryxdesign/core/HStack';
 import { TextInput } from '@astryxdesign/core/TextInput';
+import { LkhInput } from './pages/LkhInput';
 
 type Role = 'md' | 'ahm';
 type NavLeaf = { id: string; label: string };
@@ -197,6 +198,7 @@ export default function App() {
 function Page({ view, role, user }: { view: string; role: Role; user: { name: string; org: string } }) {
   if (view === 'home') return <HomePage role={role} user={user} />;
   if (view === 'lkh-ahass') return <AhassPage />;
+  if (view === 'lkh-input') return <LkhInput user={user} />;
   return <PlaceholderPage title={TITLES[view] || 'Halaman'} />;
 }
 
