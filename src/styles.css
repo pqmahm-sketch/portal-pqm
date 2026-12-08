@@ -1,19 +1,34 @@
-/* Astryx base + theme (Plain CSS path) */
+/* Astryx base + fonts (theme applied at runtime via <Theme> in main.tsx) */
 @import '@astryxdesign/core/reset.css';
 @import '@astryxdesign/core/astryx.css';
-@import '@astryxdesign/theme-neutral/theme.css';
+@import '@astryxdesign/theme-neutral/fonts.css';
 
-/* App-level helpers (layout only; colors come from Astryx tokens) */
+/* Honda brand accents (used by app-level CSS; Astryx tokens carry the rest) */
+:root {
+  --brand-red: #e01f26;
+  --brand-red-dark: #b4151b;
+  --brand-yellow: #f8b200;
+  --brand-black: #17161a;
+  --brand-white: #ffffff;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+/* Login screen sits outside AppShell, so paint the themed page color here */
 .qp-authwrap {
   min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 24px;
+  background: var(--color-background-body, #fff);
 }
 .qp-accent {
   height: 4px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #e01f26, #f8b200);
+  background: linear-gradient(90deg, var(--brand-red), var(--brand-yellow));
 }
 .qp-kpigrid {
   display: grid;
@@ -30,8 +45,8 @@
   width: 34px;
   height: 34px;
   border-radius: 9px;
-  background: #e01f26;
-  color: #fff;
+  background: var(--brand-red);
+  color: var(--brand-white);
   display: grid;
   place-items: center;
   font-weight: 800;

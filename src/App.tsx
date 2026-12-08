@@ -203,10 +203,10 @@ function Page({ view, role, user }: { view: string; role: Role; user: { name: st
 function HomePage({ role, user }: { role: Role; user: { name: string; org: string } }) {
   const name = user.name.split(' ')[0];
   const kpis = [
-    { label: 'Laporan LKH terkirim', value: '14', delta: '▲ +12%', variant: 'success' as const },
-    { label: 'Pencapaian PUD', value: '96%', delta: 'vs target 90%', variant: 'info' as const },
-    { label: 'Skor rata-rata AMORE', value: '88.4', delta: 'vs target 85', variant: 'info' as const },
-    { label: 'ITI Feedback submit', value: '91.2%', delta: '▲ +5.3%', variant: 'success' as const },
+    { label: 'Laporan LKH terkirim', value: '14', delta: '▲ +12%', variant: 'yellow' as const },
+    { label: 'Pencapaian PUD', value: '96%', delta: 'vs target 90%', variant: 'yellow' as const },
+    { label: 'Skor rata-rata AMORE', value: '88.4', delta: 'vs target 85', variant: 'yellow' as const },
+    { label: 'ITI Feedback submit', value: '91.2%', delta: '▲ +5.3%', variant: 'yellow' as const },
   ];
   const updates = [
     { tag: 'Kebijakan', title: 'Pembaruan Standar LKH MD 2026', body: 'Foto nomor rangka & mesin wajib dilampirkan (JPG/JPEG/PNG, maks 10 MB).' },
