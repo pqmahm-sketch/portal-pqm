@@ -11,7 +11,20 @@ import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { HStack } from '@astryxdesign/core/HStack';
 import { TextInput } from '@astryxdesign/core/TextInput';
+import { ensureSeed } from './store';
+import { EmbedDash } from './ui';
 import { LkhInput } from './pages/LkhInput';
+import { LkhDash } from './pages/LkhDash';
+import { LkhRiwayat } from './pages/LkhRiwayat';
+import { LkhReview } from './pages/LkhReview';
+import { PudInput } from './pages/PudInput';
+import { PudApproval } from './pages/PudApproval';
+import { AmoreBanding } from './pages/AmoreBanding';
+import { AmoreSampling } from './pages/AmoreSampling';
+import { AmoreRiwayatBanding } from './pages/AmoreRiwayatBanding';
+import { AmoreTinjau } from './pages/AmoreTinjau';
+import { Iti } from './pages/Iti';
+import { AdmForm } from './pages/AdmForm';
 
 type Role = 'md' | 'ahm';
 type NavLeaf = { id: string; label: string };
@@ -101,6 +114,10 @@ export default function App() {
   const [pass, setPass] = useState('');
 
   const user = USERS[role];
+
+  useEffect(() => {
+    try { ensureSeed(); } catch { /* ignore */ }
+  }, []);
 
   function switchRole(r: Role) {
     setRole(r);
@@ -196,10 +213,25 @@ export default function App() {
 }
 
 function Page({ view, role, user }: { view: string; role: Role; user: { name: string; org: string } }) {
-  if (view === 'home') return <HomePage role={role} user={user} />;
-  if (view === 'lkh-ahass') return <AhassPage />;
-  if (view === 'lkh-input') return <LkhInput user={user} />;
-  return <PlaceholderPage title={TITLES[view] || 'Halaman'} />;
+  switch (view) {
+    case 'home': return <HomePage role={role} user={user} />;
+    case 'lkh-ahass': return <AhassPage />;
+    case 'lkh-input': return <LkhInput user={user} />;
+    case 'lkh-dash': return <LkhDash user={user} />;
+    case 'lkh-riwayat': return <LkhRiwayat />;
+    case 'lkh-review': return <LkhReview />;
+    case 'pud-input': return <PudInput user={user} />;
+    case 'pud-approval': return <PudApproval />;
+    case 'pud-dash': return <EmbedDash title="Dashboard PUD" desc="Pencapaian PUD tiap Main Dealer." url="https://pqmahm-sketch.github.io/Dashboard-PUD/" />;
+    case 'amore-banding': return <AmoreBanding user={user} />;
+    case 'amore-sampling': return <AmoreSampling user={user} />;
+    case 'amore-rbanding': return <AmoreRiwayatBanding />;
+    case 'amore-tinjau': return <AmoreTinjau />;
+    case 'amore-dash': return <EmbedDash title="Dashboard AMORE" desc="Pencapaian AMORE tiap Main Dealer." url="https://pqmahm-sketch.github.io/dashboard_AMORE/" />;
+    case 'iti': return <Iti />;
+    case 'adm-form': return <AdmForm />;
+    default: return <PlaceholderPage title={TITLES[view] || 'Halaman'} />;
+  }
 }
 
 function HomePage({ role, user }: { role: Role; user: { name: string; org: string } }) {
